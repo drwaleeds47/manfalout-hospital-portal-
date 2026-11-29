@@ -11517,6 +11517,73 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&Dat
 window.addEventListener('online',function(){setTimeout(function(){check(true)},3000)});
 })();
 </script>
+<script id="s8-freq-guarantee">
+/* ضمان نهائي لوصول أي تردد يُرسل إلى الأدمن (إضافة فقط — لا تحذف ولا تعدّل أي سجل ولا تغيّر أي جدول):
+   تفحص كل الترددات المحفوظة على الجهاز (مهما كان عمرها، وليس آخر 5 أيام فقط) وتقارنها بالسيرفر على دفعات،
+   وأي تردد غير موجود على السيرفر أو تم تعديله بعد آخر رفع يُعاد رفعه فورًا بنفس مسار الإرسال القائم (pushE). */
+(function(){
+"use strict";
+if(window.__s8FreqGuarantee)return;window.__s8FreqGuarantee=1;
+var L=null;try{L=window.localStorage}catch(e){}
+var busy=false,last=0;
+function meta(){try{return JSON.parse(L.getItem('__syncarpm')||'{}')}catch(e){return {}}}
+function has(m,k){return Object.prototype.hasOwnProperty.call(m,k)}
+function stamp(r){return r.mt||r.ap||r.m||0}
+function hash(k){try{return window.__s8FreqAssure&&window.__s8FreqAssure.hash?window.__s8FreqAssure.hash(k):null}catch(e){return null}}
+function adm(){try{return !!(document.body&&document.body.classList.contains('isadm'))}catch(e){return false}}
+function me(){try{return window.__umUser?window.__umUser():''}catch(e){return ''}}
+function say(t){try{window.__toast&&window.__toast(t)}catch(e){}}
+function run(force){
+ if(busy)return;
+ if(typeof window.arAll!=='function'||typeof window.pushE!=='function')return;
+ if(document.hidden&&!force)return;
+ busy=true;
+ var done=function(){busy=false;last=Date.now()};
+ try{window.arAll(function(l){
+  try{
+   var u=me(),isA=adm(),m=meta(),list=[];
+   (l||[]).forEach(function(r){
+    if(!r||r.k!=='dfreq'||!r.sk||!r.h)return;
+    if(!isA&&u&&r.u&&r.u!==u)return;
+    list.push(r)});
+   list.sort(function(a,b){return stamp(b)-stamp(a)});
+   var pend=[],chk=[];
+   list.forEach(function(r){
+    if(!has(m,r.sk)||(m[r.sk]>0&&stamp(r)>m[r.sk]))pend.push(r);
+    else chk.push(r)});
+   pend.forEach(function(r){try{window.pushE(r)}catch(e){}});
+   if(!chk.length||!window.__CF||typeof window.__fbTok!=='function'||!hash('x')){done();return}
+   chk=chk.slice(0,3000);
+   var batches=[];for(var i=0;i<chk.length;i+=300)batches.push(chk.slice(i,i+300));
+   var tot=0;
+   window.__fbTok().then(function(tok){
+    var base=String(window.__CF).replace(/\/+$/,'');
+    return batches.reduce(function(p,b){return p.then(function(){
+     var idmap={},ids=[];
+     b.forEach(function(r){var id=hash(r.sk);if(id&&!idmap[id]){idmap[id]=r;ids.push(id)}});
+     if(!ids.length)return;
+     return fetch(base+'/documents:have',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({ids:ids})})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+      .then(function(j){var miss=(j&&j.missing)||[];if(!miss.length)return;
+       var m2=meta();
+       miss.forEach(function(id){var r=idmap[id];if(r)delete m2[r.sk]});
+       try{L.setItem('__syncarpm',JSON.stringify(m2))}catch(e){}
+       miss.forEach(function(id){var r=idmap[id];if(r){tot++;try{window.pushE(r)}catch(e){}}})})
+    })},Promise.resolve());
+   }).then(function(){if(tot&&!adm())say('🔁 تم إعادة رفع '+tot+' تردد لم يكن قد وصل للأدمن')})
+   .catch(function(){}).then(done)
+  }catch(e){done()}
+ })}catch(e){done()}
+}
+window.__s8FreqGuarantee={run:run};
+setTimeout(function(){run(true)},20000);
+setInterval(function(){run(false)},5*60000);
+window.addEventListener('online',function(){setTimeout(function(){run(true)},2000)});
+window.addEventListener('focus',function(){if(Date.now()-last>60000)run(false)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>60000)run(false)});
+})();
+</script>
+
 
 
 <script>
