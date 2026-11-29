@@ -6713,7 +6713,26 @@ function sgParse(e){try{
   var m=monK(dt);if(!m)return;ms[m]=(ms[m]||0)+c});
  return {cat:st['الفئة']||st['المجموعة']||'',dept:st['القسم']||'',ms:ms}
 }catch(x){return null}}
-function sgLoad(cb){getAll(function(all){var out=[];all.forEach(function(e){if(!e||e.k!=='shifts')return;var p=sgParse(e);if(p)out.push({e:e,p:p})});cb(out)})}
+function sgLoad(cb){
+ /* [تعديل] بيان الإرسال مبني على «دفتر النوبتجيات» (المعتمد فقط) ويتحدث تلقائيًا */
+ var lg=L();
+ if(lg&&typeof lg.load==='function'){try{lg.load(function(rows){var by={};
+  (rows||[]).forEach(function(r){var m=monK(r.date);if(!m||!r.names||!r.names.length)return;
+   var cat=r.dept||'',dp=r.sec||r.dept||'',k=cat+'|'+dp+'|'+(r.t||0);
+   var x=by[k]||(by[k]={e:{s:'hf',t:r.t||0},p:{cat:cat,dept:dp,ms:{}}});
+   x.p.ms[m]=(x.p.ms[m]||0)+r.names.length});
+  cb(Object.keys(by).map(function(k){return by[k]}))});return}catch(e){}}
+ getAll(function(all){var out=[];all.forEach(function(e){if(!e||e.k!=='shifts')return;var p=sgParse(e);if(p)out.push({e:e,p:p})});cb(out)})}
+function sgMonths(rows){var ms={};rows.forEach(function(x){Object.keys(x.p.ms).forEach(function(m){ms[m]=1})});return Object.keys(ms).sort(monCmp)}
+function sgWatch(){
+ if(window.__dgsW)return;
+ window.__dgsW=setInterval(function(){
+  var o=document.getElementById('dsOut');if(!o||!o.offsetParent||document.hidden||SS.busy)return;
+  var d=window.__arDirty||0;if(SS.dirty===d)return;SS.dirty=d;SS.busy=1;
+  sgLoad(function(rows){SS.busy=0;SS.all=rows;
+   try{var ml=sgMonths(rows),sm=document.getElementById('dsM');
+    if(sm&&ml.length){var cur=SS.m;fillSel(sm,ml,'',cur);if(sm.firstChild&&sm.firstChild.value==='')sm.removeChild(sm.firstChild);SS.m=ml.indexOf(cur)>-1?cur:ml[ml.length-1];sm.value=SS.m}}catch(e){}
+   try{sgDraw()}catch(e){}})},4000)}
 function sgDate(t){try{return t?new Date(t).toLocaleDateString('ar-EG'):'—'}catch(x){return '—'}}
 function sgStat(o){var a=[];Object.keys(o.st).forEach(function(k){a.push((STL[k]||k||'—')+' ('+o.st[k]+')')});return a.join('، ')}
 var SG_GROUPS=[['main','الأقسام الأساسية'],['ph','الصيدليات'],['oth','أقسام أخرى (ترسل نوبتجيات العطلات)']],SG_PH=['صيدلية الطوارئ','صيدلية الأقسام الداخلية','باقي الصيدليات'];
@@ -6736,7 +6755,7 @@ function openDgSend(){
    function fillC(){fillSel(sc,sgCatList(SS.g||'main'),'كل الفئات',SS.c);SS.c=sc.value;sc.style.display=(SS.g==='oth')?'none':'';var lb=sc.previousSibling;if(lb&&lb.tagName==='LABEL')lb.style.display=sc.style.display}
    fillC();
    sm.onchange=function(){SS.m=this.value;sgDraw()};sc.onchange=function(){SS.c=this.value;sgDraw()};sg.onchange=function(){SS.g=this.value;SS.c='';fillC();sgDraw()};
-   sgDraw()})}
+   SS.dirty=window.__arDirty||0;sgWatch();sgDraw()})}
 function sgDraw(){
  var out=$('#dsOut');if(!out||!SS.all)return;out.innerHTML='';var m=SS.m,sent={},extra={};
  function blank(){return {docs:0,ok:0,n:0,st:{},last:0}}
@@ -6756,6 +6775,7 @@ function sgDraw(){
  var ex=(SS.c||G!=='main')?[]:Object.keys(extra).map(function(k){return extra[k]}).filter(function(o){return o.ok>0});
  var tot=yes.length+no.length,pc=tot?Math.round(yes.length*100/tot):0;
  if(G==='oth'){var nn=el('div','sh-em','أقسام أخرى (ترسل نوبتجيات العطلات): تظهر هنا الأقسام التي ترسل نوبتجيات العطلات وليس النوبتجيات الشهرية العادية.');nn.style.cssText='font-size:13px;margin-bottom:8px';out.appendChild(nn)}
+ var nt0=el('div','sh-em','🔗 هذا البيان محسوب تلقائيًا من «دفتر النوبتجيات» (النوبتجيات المعتمدة فقط) ويتحدث فور أي اعتماد أو تعديل في الدفتر.');nt0.style.cssText='font-size:13px;margin-bottom:8px';out.appendChild(nt0);
  var sm=el('div','sh-sum');
  [['الشهر',m],['إجمالي الأقسام',tot],['أرسلت',yes.length],['لم ترسل',no.length],['نسبة الإرسال',pc+'%']].forEach(function(x){var k=el('div','k');k.appendChild(el('span','',x[0]));k.appendChild(el('b','',x[1]));sm.appendChild(k)});
  out.appendChild(sm);
@@ -6765,7 +6785,7 @@ function sgDraw(){
   var tb=el('tbody');rows.forEach(function(r,i){var tr=el('tr');[i+1].concat(r).forEach(function(v,ix){tr.appendChild(el('td',ix===1||ix===2?'nm':'',v))});tr.lastChild.style.background=color;tb.appendChild(tr)});
   t.appendChild(tb);var w=el('div');w.style.overflowX='auto';w.appendChild(t);out.appendChild(w)}
  tbl('✅ أقسام أرسلت ('+yes.length+')',['م','الفئة','القسم','عدد المستندات','عدد الأسماء','الحالة','آخر إرسال'],yes.map(function(y){return [y.c,y.d,y.o.docs,y.o.n,sgStat(y.o),sgDate(y.o.last)]}),'#c8e6c9');
- tbl('⛔ أقسام لم ترسل ('+no.length+')',['م','الفئة','القسم','ملاحظة'],no.map(function(y){return [y.c,y.d,y.o?'أُرسل مرفوضًا فقط — يحتاج إعادة إرسال':'لم يُرسل أي مستند']}),'#ffcdd2');
+ tbl('⛔ أقسام لم ترسل ('+no.length+')',['م','الفئة','القسم','ملاحظة'],no.map(function(y){return [y.c,y.d,y.o?'أُرسل مرفوضًا فقط — يحتاج إعادة إرسال':'لا توجد نوبتجيات معتمدة في الدفتر لهذا الشهر']}),'#ffcdd2');
  if(ex.length)tbl('ℹ️ أقسام أرسلت وغير مدرجة في قائمة الأقسام ('+ex.length+')',['م','الفئة','القسم','عدد المستندات','عدد الأسماء','الحالة','آخر إرسال'],ex.map(function(o){return [o.cat,o.dept,o.docs,o.n,sgStat(o),sgDate(o.last)]}),'#fff9c4');
  var bt=mkBtn('⬇ تصدير CSV','v',function(){var c=function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'};
   var rs=yes.map(function(y){return [m,y.c,y.d,'أرسلت',y.o.docs,y.o.n,sgStat(y.o),sgDate(y.o.last)]}).concat(no.map(function(y){return [m,y.c,y.d,'لم ترسل','','',y.o?'مرفوض فقط':'','']})).concat(ex.map(function(o){return [m,o.cat,o.dept,'أرسلت (غير مدرج)',o.docs,o.n,sgStat(o),sgDate(o.last)]}));
