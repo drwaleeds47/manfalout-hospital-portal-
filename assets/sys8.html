@@ -3312,7 +3312,7 @@ window.__saveCur=function(k){
   if(inflight[e.sk]){if(n<400)__fqRT[e.sk]=setTimeout(function(){pushFq(e,n+1)},700);return}
   if(!(ready()||(window.__arPushNow&&window.__arPush))){__fqRT[e.sk]=setTimeout(function(){pushFq(e,n+1)},n<240?500:5000);return}
   inflight[e.sk]=1;
-  enc(e).then(function(v){return (window.__arPushNow||window.__arPush)(e.sk,v)}).then(function(){delete inflight[e.sk];setPm(e.sk,e.mt||e.ap||0);try{if(window.__arSignal)window.__arSignal()}catch(x){}try{if(__fqWarn[e.sk]&&!document.body.classList.contains('isadm'))toast('✅ وصل التردد للأدمن')}catch(x){}},function(){delete inflight[e.sk];try{if(!__fqWarn[e.sk]&&!document.body.classList.contains('isadm')){__fqWarn[e.sk]=1;toast('📶 الاتصال ضعيف — التردد محفوظ على جهازك وهيتبعت للأدمن تلقائيًا أول ما النت يثبت')}}catch(x){}if(n<500)__fqRT[e.sk]=setTimeout(function(){pushFq(e,n+1)},Math.min(1500*(n+1),20000))})
+  enc(e).then(function(v){return (window.__arPushNow||window.__arPush)(e.sk,v)}).then(function(){delete inflight[e.sk];setPm(e.sk,e.mt||e.ap||0);try{if(window.__arSignal)window.__arSignal()}catch(x){}try{if(__fqWarn[e.sk]&&!document.body.classList.contains('isadm'))toast('✅ وصل التردد للأدمن')}catch(x){}},function(){delete inflight[e.sk];try{if(!__fqWarn[e.sk]&&!document.body.classList.contains('isadm')){__fqWarn[e.sk]=1;toast('📶 الاتصال ضعيف — التردد محفوظ على جهازك وهيتبعت للأدمن تلقائيًا أول ما النت يثبت')}}catch(x){}if(n<500)__fqRT[e.sk]=setTimeout(function(){pushFq(e,n+1)},Math.min(1000+500*n,4000))})
  }
  function pushE(e){if(e&&e.sk)return pushFq(e,0);if(!e.sk||inflight[e.sk]||!ready())return;inflight[e.sk]=1;
   enc(e).then(function(v){return window.__arPush(e.sk,v)}).then(function(){delete inflight[e.sk];setPm(e.sk,e.mt||e.ap||0)},function(){delete inflight[e.sk]})}
@@ -11583,6 +11583,65 @@ window.addEventListener('focus',function(){if(Date.now()-last>60000)run(false)})
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>60000)run(false)});
 })();
 </script>
+<script id="s8-freq-fast">
+/* تأكيد سريع لوصول كل تردد (إضافة فقط): بعد أي إرسال أو تعديل يتحقق الجهاز من السيرفر كل ~4 ثواني،
+   وأي تردد لم يصل يُعاد رفعه فورًا بنفس مسار الإرسال القائم (pushE) حتى يتأكد وصوله. لا يحذف ولا يعدّل أي سجل. */
+(function(){
+"use strict";
+if(window.__s8FreqFast)return;window.__s8FreqFast=1;
+var L=null;try{L=window.localStorage}catch(e){}
+var OKK='__s8fqok',WIN=3*24*3600e3,busy=false;
+function jget(k){try{return JSON.parse(L.getItem(k)||'{}')||{}}catch(e){return {}}}
+function meta(){return jget('__syncarpm')}
+function has(m,k){return Object.prototype.hasOwnProperty.call(m,k)}
+function stamp(r){return r.mt||r.ap||r.m||r.t||0}
+function adm(){try{return !!(document.body&&document.body.classList.contains('isadm'))}catch(e){return false}}
+function me(){try{return window.__umUser?window.__umUser():''}catch(e){return ''}}
+function say(t){try{window.__toast&&window.__toast(t)}catch(e){}}
+function tick(){
+ if(busy||document.hidden)return;
+ if(typeof window.arAll!=='function'||typeof window.pushE!=='function')return;
+ busy=true;var fin=function(){busy=false};
+ try{window.arAll(function(l){try{
+  var now=Date.now(),u=me(),isA=adm(),ok=jget(OKK),m=meta(),todo=[];
+  (l||[]).forEach(function(r){
+   if(!r||r.k!=='dfreq'||!r.sk||!r.h)return;
+   if(!isA&&u&&r.u&&r.u!==u)return;
+   var s=stamp(r);if(s&&now-s>WIN)return;
+   if(ok[r.sk]&&ok[r.sk]>=s)return;
+   todo.push(r)});
+  if(!todo.length){fin();return}
+  var chk=[];
+  todo.forEach(function(r){
+   var s=stamp(r),mv=m[r.sk];
+   if(!has(m,r.sk)||(mv>0&&mv<s)){try{window.pushE(r)}catch(e){}}else chk.push(r)});
+  var A=window.__s8FreqAssure;
+  if(!chk.length||!window.__CF||typeof window.__fbTok!=='function'||!A||!A.hash){fin();return}
+  chk=chk.slice(0,300);
+  var idmap={},ids=[];chk.forEach(function(r){var id=A.hash(r.sk);if(!idmap[id]){idmap[id]=r;ids.push(id)}});
+  window.__fbTok().then(function(tok){
+   return fetch(String(window.__CF).replace(/\/+$/,'')+'/documents:have',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({ids:ids})})})
+  .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+  .then(function(j){
+   var miss={};((j&&j.missing)||[]).forEach(function(id){miss[id]=1});
+   var m2=meta(),okn=jget(OKK),fresh=0,redo=0,n2=Date.now();
+   ids.forEach(function(id){var r=idmap[id];if(!r)return;
+    if(miss[id]){delete m2[r.sk];redo++;try{window.pushE(r)}catch(e){}}
+    else{okn[r.sk]=stamp(r)||1;if(n2-(stamp(r)||0)<600000)fresh++}});
+   try{L.setItem('__syncarpm',JSON.stringify(m2))}catch(e){}
+   try{var ks=Object.keys(okn);if(ks.length>800){ks.sort(function(a,b){return okn[a]-okn[b]}).slice(0,ks.length-600).forEach(function(k){delete okn[k]})}L.setItem(OKK,JSON.stringify(okn))}catch(e){}
+   if(fresh&&!adm())say('✅ وصل التردد للأدمن')
+  }).catch(function(){}).then(fin)
+ }catch(e){fin()}})}catch(e){fin()}
+}
+window.__s8FreqFast={tick:tick};
+setTimeout(tick,6000);
+setInterval(tick,4000);
+window.addEventListener('online',function(){setTimeout(tick,1000)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(tick,500)});
+})();
+</script>
+
 
 
 
