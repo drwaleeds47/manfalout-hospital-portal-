@@ -6758,6 +6758,23 @@ function openDgSend(){
    fillC();
    sm.onchange=function(){SS.m=this.value;sgDraw()};sc.onchange=function(){SS.c=this.value;sgDraw()};sg.onchange=function(){SS.g=this.value;SS.c='';fillC();sgDraw()};
    SS.dirty=window.__arDirty||0;sgWatch();sgDraw()})}
+var SGHK='sgx.hide.v1';
+function sgHideAll(){try{return JSON.parse(localStorage.getItem(SGHK)||'{}')||{}}catch(e){return {}}}
+function sgHideGet(m){return sgHideAll()[m]||{}}
+function sgHideSet(m,o){var a=sgHideAll();if(Object.keys(o).length)a[m]=o;else delete a[m];try{localStorage.setItem(SGHK,JSON.stringify(a))}catch(e){say('تعذر الحفظ على المتصفح')}}
+function sgFont(){if(document.getElementById('sgRuqCss'))return;
+ var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap';document.head.appendChild(l);
+ var st=document.createElement('style');st.id='sgRuqCss';
+ st.textContent='#dsOut table.sh-tbl,#dsOut table.sh-tbl th,#dsOut table.sh-tbl td,#dsOut table.sh-tbl td.nm{text-align:center!important;font-family:"Aref Ruqaa","Amiri","Noto Naskh Arabic",Tahoma,serif!important;font-weight:700}#dsOut .sh-card .ch{font-family:"Aref Ruqaa","Amiri",serif}';
+ document.head.appendChild(st)}
+function sgClean(t,m){return String(t).replace(/^[^\u0600-\u06FF]+/,'').replace(/\s*\(\d+\)\s*$/,'')+' — شهر '+m}
+function sgDl(title,head,full,m){var c=function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'};
+ var t='\ufeff'+head.map(c).join(',')+'\n'+full.map(function(r){return r.map(c).join(',')}).join('\n');
+ var l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));l.download=sgClean(title,m).replace(/[\\\/:*?"<>|]/g,'-')+'.csv';l.click()}
+function sgPrint(title,head,full,m){var w=window.open('','_blank');if(!w){say('اسمح بالنوافذ المنبثقة للطباعة');return}
+ var esc=function(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;')},tt=sgClean(title,m);
+ var h='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(tt)+'</title><link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Aref Ruqaa","Amiri","Noto Naskh Arabic",Tahoma,serif;margin:0;color:#000;text-align:center}h2{margin:6px 0 10px;font-size:22px}table{width:100%;border-collapse:collapse;margin:0 auto}th,td{border:1.5px solid #000;padding:5px 8px;text-align:center;font-weight:700;font-size:15px}th{background:#e0e0e0}thead{display:table-header-group}tr{page-break-inside:avoid}</style></head><body><h2>'+esc(tt)+'</h2><table><thead><tr>'+head.map(function(x){return '<th>'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+full.map(function(r){return '<tr>'+r.map(function(v){return '<td>'+esc(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table><script>(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){print()},300)})<\/script></body></html>';
+ w.document.open();w.document.write(h);w.document.close()}
 function sgDraw(){
  var out=$('#dsOut');if(!out||!SS.all)return;out.innerHTML='';var m=SS.m,sent={},extra={};
  function blank(){return {docs:0,ok:0,n:0,st:{},last:0}}
@@ -6775,20 +6792,34 @@ function sgDraw(){
   if(o&&o.ok>0)yes.push({c:lab,d:r[1],o:o,s:sub});else no.push({c:lab,d:r[1],o:o,s:sub})});
  if(G==='ph'){var ord=function(x,y){return SG_PH.indexOf(x.s)-SG_PH.indexOf(y.s)};yes.sort(ord);no.sort(ord)}
  var ex=(SS.c||G!=='all')?[]:Object.keys(extra).map(function(k){return extra[k]}).filter(function(o){return o.ok>0});
+ ex.forEach(function(o){yes.push({c:o.cat,d:o.dept,o:o,s:'',x:1})});ex=[];
+ var HD=sgHideGet(m),hn=0;function hk(c,d){return sn(c)+'|'+sn(d)}
+ function vis(y){if(HD[hk(y.c,y.d)]){hn++;return false}return true}
+ yes=yes.filter(vis);no=no.filter(vis);
  var tot=yes.length+no.length,pc=tot?Math.round(yes.length*100/tot):0;
  if(G==='oth'){var nn=el('div','sh-em','أقسام أخرى (ترسل نوبتجيات العطلات): تظهر هنا الأقسام التي ترسل نوبتجيات العطلات وليس النوبتجيات الشهرية العادية.');nn.style.cssText='font-size:13px;margin-bottom:8px';out.appendChild(nn)}
  var nt0=el('div','sh-em','🔗 هذا البيان محسوب تلقائيًا من المستندات المرسلة للأرشيف (قيد الاعتماد أو معتمد) ومن دفتر النوبتجيات، ويتحدث فور أي إرسال أو اعتماد.');nt0.style.cssText='font-size:13px;margin-bottom:8px';out.appendChild(nt0);
  var sm=el('div','sh-sum');
  [['الشهر',m],['إجمالي الأقسام',tot],['أرسلت',yes.length],['لم ترسل',no.length],['نسبة الإرسال',pc+'%']].forEach(function(x){var k=el('div','k');k.appendChild(el('span','',x[0]));k.appendChild(el('b','',x[1]));sm.appendChild(k)});
  out.appendChild(sm);
- function tbl(title,head,rows,color){var h=el('div','sh-card');h.appendChild(el('div','ch',title));out.appendChild(h);
+ if(hn){var rb=mkBtn('↩ استرجاع الأقسام المحذوفة من عرض هذا الشهر ('+hn+')','v',function(){sgHideSet(m,{});sgDraw()});rb.style.margin='6px 0';out.appendChild(rb)}
+ sgFont();
+ function tbl(title,head,rows,color,keys){var h=el('div','sh-card');h.appendChild(el('div','ch',title));
+  var full=rows.map(function(r,i){return [i+1].concat(r)});
+  var hb=el('div');hb.style.cssText='display:flex;gap:8px;margin:6px 0;flex-wrap:wrap;justify-content:center';
+  hb.appendChild(mkBtn('🖨 طباعة','v',function(){sgPrint(title,head,full,m)}));
+  hb.appendChild(mkBtn('⬇ تحميل','v',function(){sgDl(title,head,full,m)}));
+  h.appendChild(hb);out.appendChild(h);
   if(!rows.length){out.appendChild(el('div','sh-em','لا يوجد'));return}
-  var t=el('table','sh-tbl');t.innerHTML='<thead><tr>'+head.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead>';
-  var tb=el('tbody');rows.forEach(function(r,i){var tr=el('tr');[i+1].concat(r).forEach(function(v,ix){tr.appendChild(el('td',ix===1||ix===2?'nm':'',v))});tr.lastChild.style.background=color;tb.appendChild(tr)});
+  var t=el('table','sh-tbl');t.innerHTML='<thead><tr>'+head.concat(['حذف']).map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead>';
+  var tb=el('tbody');rows.forEach(function(r,i){var tr=el('tr');[i+1].concat(r).forEach(function(v,ix){tr.appendChild(el('td',ix===1||ix===2?'nm':'',v))});tr.lastChild.style.background=color;
+   var dc=el('td','');var db=el('button','','🗑');db.type='button';db.title='حذف من عرض هذا الشهر فقط';
+   db.style.cssText='border:2px solid #000;border-radius:10px;background:#ef9a9a;font:inherit;cursor:pointer;padding:2px 8px';
+   db.onclick=function(){if(!confirm('حذف هذا القسم من عرض شهر '+m+' فقط؟\nلن يتأثر الشهر القادم ولا أي مستند أو دفتر.'))return;var H=sgHideGet(m);H[keys[i]]=1;sgHideSet(m,H);sgDraw()};
+   dc.appendChild(db);tr.appendChild(dc);tb.appendChild(tr)});
   t.appendChild(tb);var w=el('div');w.style.overflowX='auto';w.appendChild(t);out.appendChild(w)}
- tbl('✅ أقسام أرسلت ('+yes.length+')',['م','الفئة','القسم','عدد المستندات','عدد الأسماء','الحالة','آخر إرسال'],yes.map(function(y){return [y.c,y.d,y.o.docs,y.o.n,sgStat(y.o),sgDate(y.o.last)]}),'#c8e6c9');
- tbl('⛔ أقسام لم ترسل ('+no.length+')',['م','الفئة','القسم','ملاحظة'],no.map(function(y){return [y.c,y.d,y.o?'أُرسل مرفوضًا فقط — يحتاج إعادة إرسال':'لم يُرسل أي مستند لهذا الشهر']}),'#ffcdd2');
- if(ex.length)tbl('ℹ️ أقسام أرسلت وغير مدرجة في قائمة الأقسام ('+ex.length+')',['م','الفئة','القسم','عدد المستندات','عدد الأسماء','الحالة','آخر إرسال'],ex.map(function(o){return [o.cat,o.dept,o.docs,o.n,sgStat(o),sgDate(o.last)]}),'#fff9c4');
+ tbl('✅ أقسام أرسلت ('+yes.length+')',['م','الفئة','القسم','عدد المستندات','عدد الأسماء','الحالة','آخر إرسال'],yes.map(function(y){return [y.c,y.d,y.o.docs,y.o.n,sgStat(y.o),sgDate(y.o.last)]}),'#c8e6c9',yes.map(function(y){return hk(y.c,y.d)}));
+ tbl('⛔ أقسام لم ترسل ('+no.length+')',['م','الفئة','القسم','ملاحظة'],no.map(function(y){return [y.c,y.d,y.o?'أُرسل مرفوضًا فقط — يحتاج إعادة إرسال':'لم يُرسل أي مستند لهذا الشهر']}),'#ffcdd2',no.map(function(y){return hk(y.c,y.d)}));
  var bt=mkBtn('⬇ تصدير CSV','v',function(){var c=function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'};
   var rs=yes.map(function(y){return [m,y.c,y.d,'أرسلت',y.o.docs,y.o.n,sgStat(y.o),sgDate(y.o.last)]}).concat(no.map(function(y){return [m,y.c,y.d,'لم ترسل','','',y.o?'مرفوض فقط':'','']})).concat(ex.map(function(o){return [m,o.cat,o.dept,'أرسلت (غير مدرج)',o.docs,o.n,sgStat(o),sgDate(o.last)]}));
   var txt='\ufeff'+['الشهر','الفئة','القسم','الحالة','عدد المستندات','عدد الأسماء','حالة المستند','آخر إرسال'].map(c).join(',')+'\n'+rs.map(function(r){return r.map(c).join(',')}).join('\n');
