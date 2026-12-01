@@ -8033,18 +8033,18 @@ function lock(){try{var ck=$('bk-ap');if(!ck)return;if(!isAdm()){ck.checked=true
   +'.gb{width:62mm}.gb div{background:#cdbfdc;border:1.5px solid #000;font-weight:900;font-size:14px;text-align:center;padding:1.8mm 3mm}.gb div+div{border-top:0}'
   +'.ttl{background:#cdbfdc;border:1.5px solid #000;text-align:center;font-weight:900;font-size:17px;padding:3mm 6mm;margin-bottom:3mm}'
   +'.nr{display:flex;justify-content:space-between;gap:10mm;margin-bottom:2mm}.nr div{background:#cdbfdc;border:1.5px solid #000;font-weight:900;font-size:14.5px;padding:1.2mm 4mm}.nr .a{flex:0 0 58%}.nr .b{flex:0 0 26%}'
-  +'table.d{width:100%;border-collapse:collapse;margin-top:2mm}table.d th{background:#cdbfdc;border:1.5px solid #000;font-weight:900;font-size:12px;padding:1.2mm 1mm;text-align:center}table.d td{border:1.5px solid #000;font-size:var(--fs,12px);font-weight:700;padding:0 1.5mm;text-align:center;vertical-align:middle;height:var(--rh,8mm);line-height:1.2;background:#fff}table.d td.l{text-align:center}'
+  +'table.d{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2mm}table.d th{background:#cdbfdc;border:1.5px solid #000;font-weight:900;font-size:12px;padding:1.2mm 1mm;text-align:center}table.d td{border:1.5px solid #000;font-size:var(--fs,12px);font-weight:700;padding:0 1.5mm;text-align:center;vertical-align:middle;height:var(--rh,8mm);line-height:1.2;background:#fff}table.d td.l{text-align:center}'
   +'.sg{display:flex;justify-content:space-between;margin-top:6mm}.sg div{background:#ffff00;border:2px solid #000;font-weight:900;font-size:15px;padding:1.5mm 12mm;text-align:center}';
   var MNs=MN,now=new Date(),h='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>بيان حضور وانصراف الأطباء المتعاقدين</title><style>'+css+'</style></head><body>';
   names.forEach(function(n,i){var rs=g[n].slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:(a.tm<b.tm?-1:1)});
    var ms=uniq(rs.map(function(r){return r.d.slice(0,7)})),mon=ms.length===1?MNs[+ms[0].split('-')[1]-1]:'..................',yr=rs[rs.length-1].d.slice(0,4)||now.getFullYear(),cd=codeOf(n);
-   var tb='';rs.forEach(function(r,k){tb+='<tr><td>'+(k+1)+'</td><td>'+fmtD(r.d)+'</td><td>'+dayName(r.d)+'</td><td>'+(r.src==='توقيع'?fmtT(r.tm):'—')+'</td><td>'+esc(r.dp)+'</td><td>'+esc(r.w||'—')+'</td></tr>'});
+   var tb='';rs.forEach(function(r,k){tb+='<tr><td>'+(k+1)+'</td><td>'+fmtD(r.d)+'</td><td>'+dayName(r.d)+'</td><td>'+esc(r.dp)+'</td><td>'+esc(r.w||'—')+'</td></tr>'});
    var NN=rs.length,hh=Math.max(4.2,Math.min(8,108/NN)),fz=hh>=7?12:hh>=5.5?11:hh>=4.8?10:9;
    h+='<div class="sh" style="--rh:'+hh.toFixed(2)+'mm;--fs:'+fz+'px"><table class="m"><thead><tr><td><div class="top"><div class="rb"><div>مديرية الصحة والسكان بأسيوط<br>مستشفى منفلوط المركزي<br>لجنة الإشراف والحوكمة</div></div><div class="lgw"><div class="lg"></div></div><div class="nb">'+(i+1)+'</div><div class="gb"><div>المجموعة:- النوعيه</div><div>الدرجة:- التخصصيه</div></div></div>'
    +'<div class="ttl">بيان حضور وانصراف السادة الأطباء المتعاقدين مع م.منفلوط المركزي خلال شهر '+mon+' '+yr+'</div>'
    +'<div class="nr"><div class="a">إسم الطبيب:- '+esc(n)+'</div><div class="b">كود الطبيب:- ('+esc(cd)+')</div></div>'
-   +'<table class="d"><thead><tr><th style="width:7%">م</th><th style="width:16%">التاريخ</th><th style="width:14%">اليوم</th><th style="width:14%">وقت التوقيع</th><th style="width:26%">القسم</th><th>العمل المكلف به</th></tr></thead></table></td></tr></thead>'
-   +'<tbody><tr><td><table class="d" style="margin-top:0"><tbody>'+tb+'</tbody></table></td></tr></tbody>'
+   +'<table class="d"><colgroup><col style="width:7%"><col style="width:17%"><col style="width:15%"><col style="width:25%"><col style="width:36%"></colgroup><thead><tr><th>م</th><th>التاريخ</th><th>اليوم</th><th>القسم</th><th>العمل المكلف به</th></tr></thead></table></td></tr></thead>'
+   +'<tbody><tr><td><table class="d" style="margin-top:0"><colgroup><col style="width:7%"><col style="width:17%"><col style="width:15%"><col style="width:25%"><col style="width:36%"></colgroup><tbody>'+tb+'</tbody></table></td></tr></tbody>'
    +'<tfoot><tr><td><div class="sg"><div>رئيس القسم</div><div>المدير المالي والإداري</div><div>مدير المستشفى</div></div></td></tr></tfoot></table></div>'});
   h+='</body></html>';
   var w=P.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة للطباعة');return}
