@@ -8017,6 +8017,38 @@ function lock(){try{var ck=$('bk-ap');if(!ck)return;if(!isAdm()){ck.checked=true
   var h='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>كشف حضور الأطباء المتعاقدين</title><style>'+css+'</style></head><body><table class="m"><thead><tr><td><div class="lh2"><div class="tx2">مديرية الشئون الصحية بأسيوط<br>مستشفى منفلوط النموذجي<br>لجنة الإشراف والحوكمة</div><div class="lg2"></div></div><div class="ttl2">كشف حضور الأطباء المتعاقدين</div><div class="ds2">تاريخ الإصدار: '+ds+'</div><div class="fl">'+(f.length?esc(f.join(' — '))+' — ':'')+'عدد السجلات: '+rows.length+'</div></td></tr></thead><tbody><tr><td><table class="d"><thead><tr><th>م</th><th>التاريخ</th><th>اليوم</th><th>وقت التوقيع</th><th>القسم</th><th>الاسم</th><th>الوظيفة</th><th>العمل المكلف به</th><th>الحالة</th><th>القرار</th></tr></thead><tbody>'+tb+'</tbody></table></td></tr></tbody><tfoot><tr><td><div class="sgs2"><div>رئيس القسم<div class="ln2" style="margin-top:34px">التوقيع: __________________</div></div><div><span style=white-space:nowrap;font-size:.8em>نائب مدير المستشفى / مدير السيستم الإلكتروني الموحد</span><br>د. وليد سيد حسانين<div class="ln2" style="margin-top:10px">التوقيع: __________________</div></div><div>رئيس الهيئة الطبية<br>د. محمود محمد إمام<div class="ln2" style="margin-top:26px">التوقيع: __________________</div></div><div>مدير المستشفى<br>أسامة عبد المعطي فرغلي<div class="ln2" style="margin-top:26px">التوقيع: __________________</div></div></div><div class="ft2">كشف حضور الأطباء المتعاقدين — السيستم الإلكتروني الموحد</div><div class="sg">الملكية الفكرية والإبداعية محفوظة لمصمم السيستم الإلكتروني الموحد - د. وليد سيد حسانين سيد</div></td></tr></tfoot></table></body></html>';
   var w=P.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة لتصدير PDF');return}
   w.document.write(h);w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(x){}},700)}
+ function sheet(){var P=window.parent,lg='';try{lg=P.getComputedStyle(P.document.documentElement).getPropertyValue('--logo').trim()}catch(x){}
+  var rows=filt().filter(function(r){return (r.s===1||r.s===6)&&!r.rj});
+  if(!rows.length){alert('لا توجد سجلات حضور مطابقة للطباعة');return}
+  var g={},names=[];rows.forEach(function(r){if(!g[r.n]){g[r.n]=[];names.push(r.n)}g[r.n].push(r)});
+  names.sort(function(a,b){return String(a).localeCompare(String(b),'ar')});
+  function codeOf(n){try{var N=P.__ctrNorm,L=P.__ctrData,k=N(n),i;for(i=0;i<L.length;i++){if(N(L[i][1])===k)return String(L[i][0]).replace(/\s+/g,'')}}catch(e){}
+   try{var a=JSON.parse(localStorage.getItem('hr_db')||'{}'),ed=a.edits||{},o=(a.added||[]).filter(function(e){return e&&e.cat==='doc'}),j,x;for(j=0;j<o.length;j++){x=Object.assign({},o[j],ed['doc:'+o[j].code]||{});if(x.name===n&&x.code)return String(x.code).replace(/\s+/g,'')}}catch(e){}return ''}
+  var css='@page{size:A4 landscape;margin:7mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl;color:#000}'
+  +'.sh{page-break-after:always}.sh:last-child{page-break-after:auto}table.m{width:100%;border-collapse:collapse}table.m>thead{display:table-header-group}table.m>tfoot{display:table-footer-group}table.m>thead>tr{page-break-inside:avoid}table.d tr{page-break-inside:avoid}'
+  +'.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3mm}'
+  +'.rb{width:78mm;min-height:20mm;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:11.5px;line-height:1.75;background:linear-gradient(135deg,#d6e4f7,#eadcf2);border:2.5px solid #f2a7bb;box-shadow:0 0 0 1.5px #fff inset,2px 2px 0 #d9b3c0;padding:3px 8px}'
+  +'.lgw{flex:1;display:flex;justify-content:center}.lg{width:22mm;height:22mm;background:#fff '+(lg||'')+' center/contain no-repeat}'
+  +'.nb{width:20mm;height:13mm;border:2.5px solid #000;border-radius:12px;background:#fff0c8;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 #000}'
+  +'.gb{width:62mm}.gb div{background:#cdbfdc;border:1.5px solid #000;font-weight:900;font-size:14px;text-align:center;padding:1.8mm 3mm}.gb div+div{border-top:0}'
+  +'.ttl{background:#cdbfdc;border:1.5px solid #000;text-align:center;font-weight:900;font-size:17px;padding:3mm 6mm;margin-bottom:3mm}'
+  +'.nr{display:flex;justify-content:space-between;gap:10mm;margin-bottom:2mm}.nr div{background:#cdbfdc;border:1.5px solid #000;font-weight:900;font-size:14.5px;padding:1.2mm 4mm}.nr .a{flex:0 0 58%}.nr .b{flex:0 0 26%}'
+  +'table.d{width:100%;border-collapse:collapse;margin-top:2mm}table.d th{background:#cdbfdc;border:1.5px solid #000;font-weight:900;font-size:12px;padding:1.2mm 1mm;text-align:center}table.d td{border:1.5px solid #000;font-size:var(--fs,12px);font-weight:700;padding:0 1.5mm;text-align:center;vertical-align:middle;height:var(--rh,8mm);line-height:1.2;background:#fff}table.d td.l{text-align:center}'
+  +'.sg{display:flex;justify-content:space-between;margin-top:6mm}.sg div{background:#ffff00;border:2px solid #000;font-weight:900;font-size:15px;padding:1.5mm 12mm;text-align:center}';
+  var MNs=MN,now=new Date(),h='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>بيان حضور وانصراف الأطباء المتعاقدين</title><style>'+css+'</style></head><body>';
+  names.forEach(function(n,i){var rs=g[n].slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:(a.tm<b.tm?-1:1)});
+   var ms=uniq(rs.map(function(r){return r.d.slice(0,7)})),mon=ms.length===1?MNs[+ms[0].split('-')[1]-1]:'..................',yr=rs[rs.length-1].d.slice(0,4)||now.getFullYear(),cd=codeOf(n);
+   var tb='';rs.forEach(function(r,k){tb+='<tr><td>'+(k+1)+'</td><td>'+fmtD(r.d)+'</td><td>'+dayName(r.d)+'</td><td>'+(r.src==='توقيع'?fmtT(r.tm):'—')+'</td><td>'+esc(r.dp)+'</td><td>'+esc(r.w||'—')+'</td></tr>'});
+   var NN=rs.length,hh=Math.max(4.2,Math.min(8,108/NN)),fz=hh>=7?12:hh>=5.5?11:hh>=4.8?10:9;
+   h+='<div class="sh" style="--rh:'+hh.toFixed(2)+'mm;--fs:'+fz+'px"><table class="m"><thead><tr><td><div class="top"><div class="rb"><div>مديرية الصحة والسكان بأسيوط<br>مستشفى منفلوط المركزي<br>لجنة الإشراف والحوكمة</div></div><div class="lgw"><div class="lg"></div></div><div class="nb">'+(i+1)+'</div><div class="gb"><div>المجموعة:- النوعيه</div><div>الدرجة:- التخصصيه</div></div></div>'
+   +'<div class="ttl">بيان حضور وانصراف السادة الأطباء المتعاقدين مع م.منفلوط المركزي خلال شهر '+mon+' '+yr+'</div>'
+   +'<div class="nr"><div class="a">إسم الطبيب:- '+esc(n)+'</div><div class="b">كود الطبيب:- ('+esc(cd)+')</div></div>'
+   +'<table class="d"><thead><tr><th style="width:7%">م</th><th style="width:16%">التاريخ</th><th style="width:14%">اليوم</th><th style="width:14%">وقت التوقيع</th><th style="width:26%">القسم</th><th>العمل المكلف به</th></tr></thead></table></td></tr></thead>'
+   +'<tbody><tr><td><table class="d" style="margin-top:0"><tbody>'+tb+'</tbody></table></td></tr></tbody>'
+   +'<tfoot><tr><td><div class="sg"><div>رئيس القسم</div><div>المدير المالي والإداري</div><div>مدير المستشفى</div></div></td></tr></tfoot></table></div>'});
+  h+='</body></html>';
+  var w=P.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة للطباعة');return}
+  w.document.write(h);w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(x){}},700)}
  function render(){lock();var rows=filt(),pres=rows.filter(function(r){return (r.s===1||r.s===6)&&!r.rj}),nm={},dy={},pdy={};
   pres.forEach(function(r){nm[r.n]=1;dy[r.d]=1;pdy[r.n+'|'+r.d]=1});
   $('bk-note').textContent=(PEND&&($('bk-ap').checked||!isAdm()))?('⏳ '+PEND+' سجل بانتظار اعتماد الأدمن وغير ظاهر'+(isAdm()?' — اعتمدها من اللوحة أعلاه، أو ألغِ «المعتمد فقط» لمعاينتها.':'.')):'';
@@ -8024,6 +8056,9 @@ function lock(){try{var ck=$('bk-ap');if(!ck)return;if(!isAdm()){ck.checked=true
   chart(pres);table(rows)}
  function load(){var P=window.parent;if(!P||!P.arAll){$('bk-note').textContent='تعذر قراءة الأرشيف من هنا';return}
   P.arAll(function(l){REC=[];PEND=0;PL=[];(l||[]).forEach(function(e){if(!e||!e.h)return;if(e.k!=='dcsign'&&e.k!=='dcatt')return;var b=REC.length;parseE(e,REC);try{var _s=P.__ctrSelf&&P.__ctrSelf();if(_s&&P.__ctrNorm){var _t=REC.splice(b).filter(function(r){return P.__ctrNorm(r.n)===_s});REC.push.apply(REC,_t)}}catch(_x){}if(e.s!=='hf'&&e.s!=='rj'){PEND+=REC.length-b;if(REC.length>b)PL.push({e:e,r:REC.slice(b)})}});PL.sort(function(x,y){return (y.e.t||0)-(x.e.t||0)});
+  /* دمج الاسم المتكرر (د.اميره / اميره) لنفس الشخص قبل إزالة تكرار اليوم الواحد */
+  (function(){function cn(n){try{var N=P.__ctrNorm;if(N){var k=N(n),i;for(i=0;i<DOCS.length;i++){if(N(DOCS[i].n)===k)return DOCS[i].n}}}catch(e){}return String(n==null?'':n).replace(/^\s*د\s*\.\s*/,'').replace(/\s+/g,' ').trim()}
+   REC.forEach(function(r){if(r.src==='توقيع'&&r.n)r.n=cn(r.n)})})();
   (function(){var m={},o=[];function sc(x){return (x.ap||x.rj)?2:0}
    REC.forEach(function(r){if(r.src!=='توقيع'){o.push(r);return}var k=r.n+'|'+r.d,p=m[k];
     if(!p){m[k]=r;o.push(r);return}
@@ -8060,7 +8095,7 @@ D.addEventListener('click',function(ev){var dl=ev.target&&ev.target.closest?ev.t
  ['bk-m','bk-d','bk-dy','bk-dp','bk-n','bk-ap','bk-cm'].forEach(function(i){var e=$(i);e.addEventListener('change',render);e.addEventListener('input',render)});
  D.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button[id]'):null;if(!b)return;
   if(b.id==='bk-rs'){['bk-m','bk-d','bk-dy','bk-dp','bk-n'].forEach(function(i){$(i).value=''});render()}
-  else if(b.id==='bk-rf')load();else if(b.id==='bk-pr')window.print();else if(b.id==='bk-pdf')pdf()},true);
+  else if(b.id==='bk-rf')load();else if(b.id==='bk-pr')sheet();else if(b.id==='bk-pdf')pdf()},true);
  window.__bkRefresh=load;
  setInterval(function(){try{if(!document.hidden&&isAdm())load()}catch(x){}},6000);
  lock();build();render();load();
