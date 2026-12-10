@@ -3599,6 +3599,7 @@ const ALL_SYSTEMS = [
   { name:'التحول الرقمي وتحليل البيانات', emoji:'💻', color:'c-blue', file:'sys6_digital_transformation.html', oldFile:'التحول الرقمي وتحليل البيانات.html', ghFile:'sys6_digital_transformation.html', route:'sys6', roles:['admin','supermanager','dutymanager','supervisor','viewer','user'], ver:'2026-09-16' },
   { name:'لجنة الإشراف والحوكمة', emoji:'🔍', color:'c-green', file:'sys7_oversight_committee.html', oldFile:'لجنة الإشراف والحوكمة.html', ghFile:'sys7_oversight_committee.html', route:'sys7', roles:['admin','supermanager','viewer','user'], ver:'2026-09-30' },
   { name:'السيستم الإلكتروني الموحد', emoji:'📝', color:'c-dark', file:'sys8.html', oldFile:'sys8.html', ghFile:'sys8.html', route:'sys8', roles:['admin','supermanager','viewer','user'], ver:'2026-10-18' },
+  { name:'ملفات العاملين والاعتماد', emoji:'🗂️', color:'c-teal', file:'sys9.html', oldFile:'sys9.html', ghFile:'sys9.html', route:'sys9', roles:['admin','supermanager'], ver:'2026-12-11' },
 ];
 
 // ===== تحديث تلقائي لتواريخ "آخر تحديث" من GitHub API (بدل التعديل اليدوي كل مرة) =====
@@ -5520,6 +5521,7 @@ async function openSystem(filename) {
     // ✅ iframe بيفتح الرابط المحمي مباشرة من الـ Worker (نفس الأصل، فيه صلاحية دخول محمية بجلسة + D1)
     const frame = document.createElement('iframe');
     frame.id = '__sysFrame__';
+    frame.allowFullscreen = true;
     frame.style.cssText = 'flex:1;width:100%;border:none';
     frame.src = targetUrl;
     overlay.appendChild(frame);
