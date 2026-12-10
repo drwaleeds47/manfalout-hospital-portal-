@@ -8,6 +8,7 @@ const SYSTEM_ROUTES = {
   'sys6': { file: 'sys6_digital_transformation.html', roles: ['admin', 'supermanager', 'dutymanager', 'supervisor', 'viewer', 'user'] },
   'sys7': { file: 'sys7_oversight_committee.html', roles: ['admin', 'supermanager', 'viewer', 'user'] },
   'sys8': { file: 'sys8.html', roles: ['admin', 'supermanager', 'viewer', 'user'] },
+  'sys9': { file: 'sys9.html', roles: ['admin', 'supermanager'] },
 };
 
 // المتعاقدين يرثون افتراضيًا نفس صلاحيات الموظف العادي (user) — نفس القاعدة المطبقة في البوابة
@@ -162,12 +163,15 @@ export default {
     // (ملحوظة: عشان الـ Worker يشوف الطلب ده لازم assets.run_worker_first = true في wrangler.toml)
     let directFile = '';
     try { directFile = decodeURIComponent(url.pathname.replace(/^\//, '')); } catch (e) { directFile = ''; }
-    if (FILE_TO_ROUTE[directFile]) {
-      return new Response(null, { status: 302, headers: { 'Location': '/open/' + FILE_TO_ROUTE[directFile] } });
+    // بنقفل الاسم بـ .html ومن غيرها (/sys9 و /sys9.html) لأن Cloudflare بيقدّم الملف بالصيغتين
+    const cleanName = directFile.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '');
+    const directRoute = FILE_TO_ROUTE[cleanName + '.html'];
+    if (directRoute) {
+      return new Response(null, { status: 302, headers: { 'Location': '/open/' + directRoute } });
     }
 
-    // ----- روابط الأنظمة المباشرة: /open/sys1 .. /open/sys8 (محمية بتسجيل دخول) -----
-    const m = url.pathname.match(/^\/open\/(sys[1-8])\/?$/);
+    // ----- روابط الأنظمة المباشرة: /open/sys1 .. /open/sys9 (محمية بتسجيل دخول) -----
+    const m = url.pathname.match(/^\/open\/(sys[1-9])\/?$/);
     if (m) {
       const cookieToken = getCookie(request, COOKIE_NAME);
       const session = await verifySession(cookieToken, env.AUTH_SECRET);
@@ -192,7 +196,12 @@ export default {
       }
 
       const assetUrl = new URL('/' + encodeURIComponent(route.file), url.origin);
-      const assetResponse = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      let assetResponse = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      // لو Cloudflare رد بتحويل (sys9.html → sys9) نتبعه من جوه الـ Worker، من غير ما المتصفح يخرج من المسار المحمي
+      for (let i = 0; i < 3 && [301, 302, 307, 308].includes(assetResponse.status); i++) {
+        const nextUrl = new URL(assetResponse.headers.get('Location'), assetUrl);
+        assetResponse = await env.ASSETS.fetch(new Request(nextUrl.toString(), request));
+      }
       // private (مش public) عشان الكاش يكون في متصفح المستخدم نفسه بس، مش على أي شير كاش وسيط
       // 30 دقيقة كفاية تسرّع فتح نفس النظام تاني قريب، من غير ما تأخر ظهور تعديل جديد لمدة طويلة
       const response = new Response(assetResponse.body, assetResponse);
