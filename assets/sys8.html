@@ -516,12 +516,17 @@ P.setItem=function(k,v){try{return _si.call(this,k,v)}catch(e){
     set:async function(x){await call('PATCH',u,enc(x))},
     delete:async function(){await call('DELETE',u)}}},
    onSnapshot:function(next,err){
-    var maxT=0,first=true,dead=false,idle=0,tm=null,inflight=false,rfast=false,rmore=false;try{var __sv=parseInt(L.getItem('__syncsince')||'0',10);if(__sv>Date.now()+300000){maxT=0;first=true;L.removeItem('__syncsince')}else if(__sv>0&&Object.keys(st.meta||{}).length>0){maxT=__sv;first=false}}catch(e){}
+    var maxT=0,first=true,dead=false,idle=0,tm=null,inflight=false,rfast=false,rmore=false,swAt=null,swLast=0;try{var __sv=parseInt(L.getItem('__syncsince')||'0',10);if(__sv>Date.now()+300000){maxT=0;first=true;L.removeItem('__syncsince')}else if(__sv>0&&Object.keys(st.meta||{}).length>0){maxT=__sv;first=false}}catch(e){}
     async function poll(){
      if(dead||inflight)return;inflight=true;clearTimeout(tm);
-     try{var since=first?0:Math.max(0,maxT-(window.__lsFull?2000:90000));
+     try{var since=first?0:Math.max(0,maxT-(window.__lsFull?2000:90000)),sw=false;
+      /* [تعديل 2026-12-14] مراجعة دورية للأدمن: جهاز ساعته متأخرة أو رفعه بطيء كان سجله بيقع قبل مؤشر السحب فلا يصل أبدًا. أول مرة 30 يوم، ثم آخر 24 ساعة كل 10 دقائق. لا تحذف أي شيء. */
+      if(c==='ls'){var __ad=false;try{__ad=document.body.classList.contains('isadm')}catch(e){}
+       if(first){if(__ad)swLast=Date.now()}
+       else if(__ad&&(swAt!==null||Date.now()-swLast>600000)){if(swAt===null)swAt=Math.max(0,Date.now()+(window.__srvSkew||0)-(swLast?1:30)*86400000);since=swAt;sw=true}}
       var res=await call('POST',base+':runQuery',{structuredQuery:{from:[{collectionId:c}],where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN',value:{integerValue:String(since)}}},orderBy:[{field:{fieldPath:'t'},direction:'ASCENDING'}]}});
       try{var __rt=(res||[]).map(function(x){return x&&x.readTime}).filter(Boolean).pop();if(__rt){var __k2=Date.parse(__rt)-Date.now();if(!isNaN(__k2))window.__srvSkew=__k2}}catch(e){}var __pm=maxT;var docs=[];(res||[]).forEach(function(x){if(x.document){var o=dec(x.document);docs.push({id:x.document.name.split('/').pop(),exists:true,data:function(){return o}});if(o.t>maxT&&o.t<=Date.now()+(window.__srvSkew||0)+300000)maxT=o.t}});
+      if(sw){var __lt=docs.length?docs[docs.length-1].data().t:0;if(__lt-1>swAt){swAt=__lt-1;rmore=true}else{swAt=null;swLast=Date.now()}docs=docs.filter(function(x){return !x.data().del})}
       if(maxT>__pm)idle=0;else idle++;var wasFirst=first;first=false;window.__lsFull=(docs.length>=1000);
       var __sn={docs:docs,size:docs.length,bad:0,metadata:{fromCache:false},docChanges:function(){return docs.map(function(d){return {type:'added',doc:d}})}};await next(__sn);if(__sn.bad>0&&(st.pr=(st.pr||0)+1)<=6){maxT=__pm;idle=0;rfast=true}else{st.pr=0;try{if(maxT>0)L.setItem('__syncsince',String(maxT))}catch(e){}}try{window.__syncDiag.pollOk++;window.__syncDiag.lastPoll={t:Date.now(),n:docs.length,bad:__sn.bad,since:since};if(maxT>__pm&&!rfast)rmore=true;if(st.mode==='error'&&st.errMsg==='انقطع الاتصال بقاعدة البيانات'){st.mode='sync';st.errMsg=null;paint()}}catch(x){}
      }catch(e){try{window.__syncDiag.pollFail++;if(!window.__syncDiag.err||Date.now()-window.__syncDiag.err.t>2000)window.__syncDiag.err={w:'poll',s:String(e&&e.message),t:Date.now()}}catch(x){}if(first&&err&&e.code!=='resource_exhausted'){err(e)}}
@@ -14043,6 +14048,61 @@ function tile(){
   var bt=g.querySelector('[data-ftk]');bt.onclick=function(e){e.stopPropagation();e.preventDefault();open(v.dataset.k)};
   while(g.firstChild)v.appendChild(g.firstChild)})}
 tile();setInterval(tile,2000);
+})();
+</script>
+<script id="fqmsg_20261214" data-ui="1">
+/* [تعديل 2026-12-14] تنبيهات رسائل الترددات للأدمن: جرس بعدد غير المقروء + قائمة + فتح التردد كاملًا. قراءة فقط من الأرشيف، لا يعدّل ولا يحذف. */
+(function(){
+var RK='__syncfqread',SINCE='__syncfqsince';/* مفاتيح __sync محلية لا تُرفع للمزامنة */
+var list=[],unread=0,last=0,showAll=false,read={},since=0;
+try{read=JSON.parse(localStorage.getItem(RK)||'{}')||{};since=+localStorage.getItem(SINCE)||0}catch(e){}
+if(!since){since=Date.now()-7*86400000;try{localStorage.setItem(SINCE,since)}catch(e){}}
+function sig(e){var s=String(e.h||''),h=0,i;for(i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return h+':'+s.length}
+function stamp(e){return e.mt||e.t||0}
+function isNew(e){return read[e.sk]?read[e.sk]!==sig(e):stamp(e)>=since}
+function save(){try{var k=Object.keys(read);while(k.length>3000)delete read[k.shift()];localStorage.setItem(RK,JSON.stringify(read))}catch(e){}}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+var st=el('style');st.textContent='#fqmBell,#fqmPop,#fqmBox,#fqmView{font-family:Cairo,Tahoma,sans-serif;font-weight:900;direction:rtl;color:#000}'
++'#fqmBell{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:99997;border:3px solid #000;border-radius:999px;background:#ccff00;padding:8px 16px;cursor:pointer;font-size:16px}'
++'#fqmBell b{display:inline-block;background:#d50000;color:#fff;border-radius:999px;padding:0 9px;margin-inline-start:6px}'
++'#fqmPop{position:fixed;right:10px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:99997;background:#fff;border:3px solid #000;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:86vw}'
++'#fqmBox,#fqmView{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px}'
++'.fqmP{background:#fff;border:3px solid #000;border-radius:18px;width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}'
++'#fqmView .fqmP{width:min(1100px,100%);height:100%}#fqmView iframe{flex:1;border:0;width:100%;background:#fff}'
++'.fqmH{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px;border-bottom:3px solid #000;background:#ffd600}'
++'.fqmL{overflow:auto;padding:8px}.fqmR{display:flex;gap:8px;align-items:center;justify-content:space-between;border:2px solid #000;border-radius:14px;padding:8px 12px;margin-bottom:8px}.fqmR.n{background:#fff59d}'
++'.fqmB{font:inherit;border:2.5px solid #000;border-radius:999px;background:#fff;color:#000;padding:5px 16px;cursor:pointer}.fqmB.g{background:#39ff14}'
++'@media print{#fqmBell,#fqmPop,#fqmBox,#fqmView{display:none!important}}';
+document.head.appendChild(st);
+function btn(x,f,c){var b=el('button','fqmB'+(c?' '+c:''),x);b.type='button';b.onclick=f;return b}
+function drop(id){var n=document.getElementById(id);if(n)n.remove()}
+function bell(){var b=document.getElementById('fqmBell');if(!b){b=el('button');b.id='fqmBell';b.type='button';b.setAttribute('data-ui','1');b.onclick=openBox;document.body.appendChild(b)}
+ b.textContent='📩 رسائل الترددات';if(unread)b.appendChild(el('b','',unread))}
+function pop(){drop('fqmPop');var p=el('div');p.id='fqmPop';p.setAttribute('data-ui','1');p.appendChild(el('div','','📩 عندك '+unread+' رسالة ترددات جديدة'));
+ p.appendChild(btn('افتح',openBox,'g'));p.appendChild(btn('لاحقًا',function(){p.remove()}));document.body.appendChild(p)}
+function mark(e){read[e.sk]=sig(e);save();refresh()}
+function view(e){mark(e);drawBox();drop('fqmView');var o=el('div');o.id='fqmView';o.setAttribute('data-ui','1');var p=el('div','fqmP'),h=el('div','fqmH');
+ h.appendChild(el('span','',(e.u||'مستخدم')+' — '+(e.nm||'تردد')));var f=el('iframe');f.setAttribute('sandbox','allow-same-origin allow-modals');f.srcdoc=e.h||'';
+ var a=el('span');a.appendChild(btn('🖨 طباعة',function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(x){}}));a.appendChild(btn('✖ إغلاق',function(){o.remove()}));h.appendChild(a);
+ p.appendChild(h);p.appendChild(f);o.appendChild(p);document.body.appendChild(o)}
+function drawBox(){var o=document.getElementById('fqmBox');if(!o)return;var L=o.querySelector('.fqmL'),y=L.scrollTop;L.textContent='';
+ var rows=list.filter(function(e){return showAll||isNew(e)});
+ if(!rows.length)L.appendChild(el('div','fqmR','لا توجد رسائل جديدة'));
+ rows.forEach(function(e){var r=el('div','fqmR'+(isNew(e)?' n':'')),t=el('div');t.appendChild(el('div','',(isNew(e)?'🔴 ':'')+(e.u||'مستخدم')+(read[e.sk]&&isNew(e)?' (تعديل)':'')));
+  t.appendChild(el('small','',(e.nm||'تردد')+' • '+new Date(stamp(e)).toLocaleString('ar-EG')));r.appendChild(t);r.appendChild(btn('افتح',function(){view(e)},'g'));L.appendChild(r)});L.scrollTop=y}
+function openBox(){drop('fqmPop');drop('fqmBox');var o=el('div');o.id='fqmBox';o.setAttribute('data-ui','1');var p=el('div','fqmP'),h=el('div','fqmH');
+ h.appendChild(el('span','','📩 رسائل الترددات'));var a=el('span');
+ var t=btn(showAll?'الجديد فقط':'كل الترددات',function(){showAll=!showAll;t.textContent=showAll?'الجديد فقط':'كل الترددات';drawBox()});
+ a.appendChild(t);a.appendChild(btn('✔ الكل مقروء',function(){list.forEach(function(e){if(isNew(e))read[e.sk]=sig(e)});save();refresh();drawBox()}));a.appendChild(btn('✖ إغلاق',function(){o.remove()}));
+ h.appendChild(a);p.appendChild(h);p.appendChild(el('div','fqmL'));o.appendChild(p);document.body.appendChild(o);drawBox()}
+function refresh(){
+ if(!document.body.classList.contains('isadm')){['fqmBell','fqmPop','fqmBox','fqmView'].forEach(drop);last=0;return}
+ if(!window.arAll)return;
+ window.arAll(function(l){var me='';try{me=window.__umUser?window.__umUser():''}catch(x){}
+  list=(l||[]).filter(function(e){return e&&e.k==='dfreq'&&e.sk&&!e.trash&&(!e.u||e.u!==me)}).sort(function(a,b){return stamp(b)-stamp(a)});
+  var n=list.filter(isNew).length,more=n>last;unread=n;last=n;bell();
+  if(!n)drop('fqmPop');else if(more){if(document.getElementById('fqmBox'))drawBox();else pop()}})}
+setInterval(refresh,4000);
 })();
 </script>
 </body></html>
